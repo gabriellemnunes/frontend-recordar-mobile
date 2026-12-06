@@ -528,7 +528,7 @@ export default function Booking({ session, api, navigation, route }) {
                   ))}
                 </View>
                 <Field
-                  label="Data (AAAA-MM-DD, opcional)"
+                  label="Data (DD/MM/AAAA ou AAAA-MM-DD, opcional)"
                   value={date}
                   onChangeText={setDate}
                   placeholder="2026-12-09"

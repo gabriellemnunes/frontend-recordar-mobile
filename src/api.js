@@ -52,6 +52,23 @@ function createApi(baseUrl, token, onUnauthorized = () => {}, fetcher = fetch) {
     }
   };
 }
+function appointmentDate(value = "") {
+  const input = value.trim();
+  const brazilian = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(input);
+  const iso = brazilian
+    ? `${brazilian[3]}-${brazilian[2]}-${brazilian[1]}`
+    : input;
+  if (!iso) return "";
+  const parsed = Date.parse(`${iso}T00:00:00Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(iso) ||
+    !Number.isFinite(parsed) ||
+    new Date(parsed).toISOString().slice(0, 10) !== iso
+  ) {
+    throw new Error("Informe uma data válida (DD/MM/AAAA ou AAAA-MM-DD).");
+  }
+  return iso;
+}
 function availablePath({
   triageId,
   appointmentId,
@@ -66,7 +83,7 @@ function availablePath({
     medico: doctorId,
     clinica: clinicId,
     especialidade: specialtyId,
-    data: date,
+    data: appointmentDate(date),
   }).filter(([, v]) => v);
   return (
     "/consultas/disponiveis" +
@@ -75,4 +92,4 @@ function availablePath({
       : "")
   );
 }
-module.exports = { createApi, availablePath };
+module.exports = { createApi, availablePath, appointmentDate };

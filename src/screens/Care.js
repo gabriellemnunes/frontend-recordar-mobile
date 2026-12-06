@@ -4,6 +4,7 @@ import MedicationTakenBadge from "../components/MedicationTakenBadge";
 import MedicationCounts from "../components/MedicationCounts";
 import SectionHeading from "../components/SectionHeading";
 import { chooseProfilePhoto } from "../profilePhoto";
+import { appointmentDate } from "../api";
 import {
   syncMedicationReminders,
   requestMedicationReminders,
@@ -543,7 +544,7 @@ export function CreateConsultation({ api, user, navigation }) {
                 label: c.nome_clinica,
               })),
             },
-            { name: "data_consulta", label: "Dia (AAAA-MM-DD)" },
+            { name: "data_consulta", label: "Dia (DD/MM/AAAA ou AAAA-MM-DD)" },
             {
               name: "horarios",
               label: "Horários separados por vírgula",
@@ -556,6 +557,7 @@ export function CreateConsultation({ api, user, navigation }) {
                 method: "POST",
                 body: {
                   ...v,
+                  data_consulta: appointmentDate(v.data_consulta),
                   horarios: (v.horarios || "")
                     .split(",")
                     .map((h) => h.trim())

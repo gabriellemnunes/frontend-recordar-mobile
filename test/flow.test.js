@@ -70,6 +70,14 @@ test("filtro recomendado inclui apenas parâmetros preenchidos", () => {
     "/consultas/disponiveis?id_pre_triagem=abc&data=2099-12-09",
   );
 });
+test("busca converte a data brasileira e rejeita dias inexistentes", () => {
+  assert.equal(
+    availablePath({ date: " 09/12/2099 " }),
+    "/consultas/disponiveis?data=2099-12-09",
+  );
+  assert.equal(availablePath({ date: " " }), "/consultas/disponiveis");
+  assert.throws(() => availablePath({ date: "29/02/2099" }), /data válida/);
+});
 test("lembretes usam horário de Brasília e omitem sintomas e identificação médica", () => {
   const result = reminderPlan(
     [
