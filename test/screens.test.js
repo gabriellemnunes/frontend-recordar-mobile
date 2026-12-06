@@ -346,6 +346,38 @@ test("recomendacao com id do backend filtra e vincula a consulta", async () => {
   await close();
 });
 
+test("pré-triagem sem horários oferece busca direta sem vincular a recomendação", async () => {
+  const calls = [];
+  const api = async (path) => {
+    calls.push(path);
+    if (path === "/pre-triagens") {
+      return [{
+        id: "t1",
+        concluida: true,
+        urgencia: false,
+        resumo: "Resumo fictício",
+        createdAt: "2026-12-06",
+        especialidades: [{ id: "e1", nome_especialidade: "Cardiologia" }],
+      }];
+    }
+    if (path === "/consultas/disponiveis") {
+      return [{ id: "c1", data_consulta: "2099-12-07", horario_consulta: "09:00" }];
+    }
+    return [];
+  };
+  await mount(React.createElement(Booking, { api, session }));
+  await click("Agendar consulta");
+  await click("Usar recomendação");
+  assert.match(JSON.stringify(root.toJSON()), /Nenhum horário para Cardiologia/);
+  await click("Buscar sem a recomendação");
+  assert.deepEqual(calls.filter((p) => p.startsWith("/consultas/disponiveis")), [
+    "/consultas/disponiveis?id_pre_triagem=t1",
+    "/consultas/disponiveis",
+  ]);
+  await click("Escolher horário");
+  await close();
+});
+
 test("id recebido do chatbot e carregado pela API depois da agenda inicial", async () => {
   const calls = [],
     params = [];

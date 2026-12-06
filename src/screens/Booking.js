@@ -180,6 +180,16 @@ export default function Booking({ session, api, navigation, route }) {
     const list = await api("/pre-triagens");
     setTriages(list);
   }
+  async function openDirectBooking() {
+    await search(null, null);
+    setTriage(null);
+    setReason("");
+    setSymptoms("");
+    setOnset("");
+    setSpecialty("");
+    setName("");
+    setPage("horarios");
+  }
   async function confirmBooking() {
     const c = selected;
     let saved;
@@ -465,14 +475,7 @@ export default function Booking({ session, api, navigation, route }) {
                 <Button
                   secondary
                   disabled={busy}
-                  onPress={() =>
-                    run(async () => {
-                      setTriage(null);
-                      setReason("");
-                      await search(null, null);
-                      setPage("horarios");
-                    })
-                  }
+                  onPress={() => run(openDirectBooking)}
                 >
                   Agendar diretamente
                 </Button>
@@ -657,11 +660,19 @@ export default function Booking({ session, api, navigation, route }) {
                     ? "horário encontrado"
                     : "horários encontrados"}
                 </Txt>
-                {!visible.length && (
-                  <Txt style={s.text}>
-                    Nenhum horário disponível para estes filtros. Tente outra
-                    data ou clínica.
-                  </Txt>
+                {!busy && !visible.length && (
+                  <>
+                    <Txt style={s.text}>
+                      {triage && !changing && !slots.length
+                        ? `Nenhum horário para ${triage.especialidades.map((e) => e.nome_especialidade).join(", ")} na busca atual.`
+                        : "Nenhum horário disponível nesta busca."}
+                    </Txt>
+                    {triage && !changing && !slots.length && (
+                      <Button secondary onPress={() => run(openDirectBooking)}>
+                        Buscar sem a recomendação
+                      </Button>
+                    )}
+                  </>
                 )}
                 {visible.map((c) => (
                   <Card key={c.id} c={c}>
