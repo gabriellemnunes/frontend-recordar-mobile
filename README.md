@@ -12,7 +12,7 @@ O **Recordar** é um aplicativo mobile para organização de cuidados de saúde,
 
 Baixe o arquivo .apk publicado em [Releases](https://github.com/gabriellemnunes/frontend-recordar-mobile/releases) ou no link do EAS informado pela equipe. Abra o arquivo no Android e permita a instalação por essa fonte se o sistema solicitar. Abra o Recordar e entre com uma conta de teste da equipe. O APK funciona sem Expo Go e sem servidor Metro.
 
-O perfil de build usa a [API publicada](https://recordar-backend-l5y2.onrender.com/api). Para conferir a disponibilidade, abra o [status da API](https://recordar-backend-l5y2.onrender.com/api/health).
+O perfil de build usa a [API publicada](https://recordar-backend-l5y2.onrender.com/api). Para conferir a disponibilidade, abra o [status da API](https://recordar-backend-l5y2.onrender.com/api).
 
 ## Gerar o APK de entrega
 

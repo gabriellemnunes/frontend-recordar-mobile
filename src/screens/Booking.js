@@ -49,7 +49,7 @@ export default function Booking({ session, api, navigation, route }) {
   const [notice, setNotice] = useState("");
   const [appointments, setAppointments] = useState([]);
   const [slots, setSlots] = useState([]);
-  const [triages, setTriages] = useState([]);
+  const [triages, setTriages] = useState(null);
   const [triage, setTriage] = useState(null);
   const [selected, setSelected] = useState(null);
   const [changing, setChanging] = useState(null);
@@ -175,9 +175,10 @@ export default function Booking({ session, api, navigation, route }) {
     setName("");
     setSymptoms("");
     setOnset("");
+    setTriages(null);
+    setPage("triagem");
     const list = await api("/pre-triagens");
     setTriages(list);
-    setPage("triagem");
   }
   async function confirmBooking() {
     const c = selected;
@@ -410,13 +411,13 @@ export default function Booking({ session, api, navigation, route }) {
                 <Txt style={s.small}>
                   A IA não substitui a avaliação médica.
                 </Txt>
-                {!triages.length && (
+                {triages?.length === 0 && (
                   <Txt style={s.text}>
                     Nenhuma pré-triagem concluída. Você pode agendar
                     diretamente.
                   </Txt>
                 )}
-                {triages.map((t) => (
+                {triages?.map((t) => (
                   <Surface key={triageId(t)}>
                     <Txt style={s.subtitle}>
                       Pré-triagem de {dateBR(t.createdAt.slice(0, 10))}

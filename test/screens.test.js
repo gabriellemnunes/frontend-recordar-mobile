@@ -583,6 +583,22 @@ test("agendamento direto confirma motivo e sintomas e volta à agenda", async ()
   assert.match(JSON.stringify(root.toJSON()), /Consulta confirmada/);
   await close();
 });
+test("paciente busca horários mesmo se a lista de pré-triagens falhar", async () => {
+  const calls = [];
+  const api = async (path) => {
+    calls.push(path);
+    if (path === "/pre-triagens") throw new Error("Pré-triagens indisponíveis");
+    return [];
+  };
+  await mount(React.createElement(Booking, { api, session }));
+  await click("Agendar consulta");
+  assert.match(JSON.stringify(root.toJSON()), /Pré-triagens indisponíveis/);
+  await click("Agendar diretamente");
+  assert.ok(calls.includes("/consultas/disponiveis"));
+  assert.match(JSON.stringify(root.toJSON()), /Encontre sua consulta/);
+  await close();
+});
+
 test("horário disputado mostra erro e atualiza horários em vez de confirmar", async () => {
   const slot = {
     id: "c1",
